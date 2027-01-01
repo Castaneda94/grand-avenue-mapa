@@ -62,7 +62,6 @@
   }
   .fact { display: inline-flex; align-items: center; gap: 7px; }
   .chip-text { line-height: 1.25; }
-  .chip-text small { display: block; font-size: 11.5px; opacity: .8; font-weight: 400; }
   .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #b9c4cf; }
   .dot.in { background: #148c46; } .dot.out { background: #d7372d; }
   .jw-badge {
@@ -218,7 +217,6 @@
     #controls select { flex: 1 1 42%; min-width: 0; }
     .chip, button.action { font-size: 13px; padding: 6px 10px; }
     #quickFacts { margin-left: 0; font-size: 12.5px; gap: 5px 14px; }
-    .chip-text small { display: none; }
     .road-label { font-size: 12px; padding: 2px 7px; }
     #fallback { padding: 14px 12px; }
     #fallback table { font-size: 13px; }
@@ -246,13 +244,13 @@
 </header>
 <div id="toolbar">
   <div id="layerControls" aria-label="Show or hide on the map, in order">
-    <label class="chip"><input id="complete" type="checkbox" checked><span class="chip-text">Grand Avenue territory<small>current boundary</small></span></label>
-    <label class="chip"><input id="greatOaks" type="checkbox"><span class="chip-text">Great Oaks<small>full territory · Round Rock</small></span></label>
-    <label class="chip"><input id="limmerLoop" type="checkbox"><span class="chip-text">Limmer Loop<small>full territory · Hutto</small></span></label>
-    <label class="chip"><input id="sections" type="checkbox"><span class="chip-text">Sections to redistribute<small>West orange · North purple</small></span></label>
-    <label class="chip"><input id="inTerr" type="checkbox"><span class="chip-text">GA territories in those sections<small>7 house and 11 apartment</small></span></label>
-    <label class="chip"><input id="allTerr" type="checkbox"><span class="chip-text">All GA territories<small>30 house and 30 apartment</small></span></label>
-    <label class="chip"><input id="publishers" type="checkbox"><span class="chip-text">Publishers<small>green and red dots</small></span></label>
+    <label class="chip"><input id="complete" type="checkbox" checked><span class="chip-text">Grand Avenue territory</span></label>
+    <label class="chip"><input id="greatOaks" type="checkbox"><span class="chip-text">Great Oaks</span></label>
+    <label class="chip"><input id="limmerLoop" type="checkbox"><span class="chip-text">Limmer Loop</span></label>
+    <label class="chip"><input id="sections" type="checkbox"><span class="chip-text">Sections to redistribute</span></label>
+    <label class="chip"><input id="inTerr" type="checkbox"><span class="chip-text">GA territories in those sections</span></label>
+    <label class="chip"><input id="allTerr" type="checkbox"><span class="chip-text">All GA territories</span></label>
+    <label class="chip"><input id="publishers" type="checkbox"><span class="chip-text">Publishers</span></label>
     <button class="action" id="resetBtn" type="button">Reset</button>
   </div>
   <div id="controls" aria-label="Search publishers" hidden>
