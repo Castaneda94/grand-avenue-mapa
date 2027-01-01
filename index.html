@@ -150,6 +150,7 @@
     white-space: nowrap; pointer-events: none; font-size: 12px; font-weight: 700; color: #12365e;
     text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
   }
+  .pinwrap.sel .jw-pin { box-shadow: 0 0 0 3px #12365e, 0 1px 5px rgba(0,0,0,.55); }
   #detail {
     position: absolute; left: 12px; bottom: 34px; z-index: 7; max-width: min(320px, calc(100% - 24px));
     background: #fff; color: #17222b; border-radius: 14px; padding: 14px 16px;
@@ -821,9 +822,13 @@ var LIMMER_LOOP_POLY = [
   [30.577404,-97.692753],[30.577282,-97.69275]];
 var CONG = {
   'great-oaks': { name: 'Great Oaks', sub: 'Round Rock Spanish', color: '#0f766e',
-    line: '#115e59', lat: 30.5160, lng: -97.7199 },
+    line: '#115e59', lat: 30.5160, lng: -97.7199,
+    hallLat: 30.535814, hallLng: -97.742750,
+    hallAddress: '4232 Sam Bass Rd, Round Rock, TX 78681' },
   'limmer-loop': { name: 'Limmer Loop', sub: 'Hutto Spanish', color: '#be185d',
-    line: '#9d174d', lat: 30.5601, lng: -97.5155 }
+    line: '#9d174d', lat: 30.5601, lng: -97.5155,
+    hallLat: 30.605857, hallLng: -97.576303,
+    hallAddress: '3511 County Rd 100, Hutto, TX 78634' }
 };
 var KH = { lat: 30.45676, lng: -97.6231 };
 var HOME = { center: { lat: 30.45, lng: -97.61 }, zoom: 11 };
@@ -1216,9 +1221,11 @@ function places() {
   list.push({ label: 'Kingdom Hall', lat: KH.lat, lng: KH.lng, pin: 'kh' });
   if (els.greatOaks.checked) {
     list.push({ label: 'Great Oaks', lat: CONG['great-oaks'].lat, lng: CONG['great-oaks'].lng, pin: 'cong-great-oaks' });
+    list.push({ label: 'Great Oaks Kingdom Hall', lat: CONG['great-oaks'].hallLat, lng: CONG['great-oaks'].hallLng, pin: 'hall-great-oaks' });
   }
   if (els.limmerLoop.checked) {
     list.push({ label: 'Limmer Loop', lat: CONG['limmer-loop'].lat, lng: CONG['limmer-loop'].lng, pin: 'cong-limmer-loop' });
+    list.push({ label: 'Limmer Loop Kingdom Hall', lat: CONG['limmer-loop'].hallLat, lng: CONG['limmer-loop'].hallLng, pin: 'hall-limmer-loop' });
   }
   if (els.sections.checked) {
     ROAD_LABELS.forEach(function (r) {
@@ -1297,6 +1304,14 @@ function hideTip() {
 }
 
 function markerHtml(place) {
+  if (typeof place.pin === 'string' && place.pin.indexOf('hall-') === 0) {
+    var hg = CONG[place.pin.slice(5)];
+    var hallTip = hg.name + ' Kingdom Hall — ' + hg.hallAddress;
+    return '<div class="pinwrap' + (selected === place.pin ? ' sel' : '') + '" data-pin="' + place.pin +
+      '" data-tip="' + esc(hallTip) + '" aria-label="' + esc(hallTip) + '">' +
+      '<div class="jw-pin" style="background:' + hg.color + '">JW</div>' +
+      '<span class="jw-name" style="color:' + hg.line + '">' + esc(hg.name) + ' Kingdom Hall</span></div>';
+  }
   if (typeof place.pin === 'string' && place.pin.indexOf('cong-') === 0) {
     var cg = CONG[place.pin.slice(5)];
     var cgTip = cg.name + ' — full current territory (' + cg.sub + ')';
@@ -1593,8 +1608,8 @@ function showFallback() {
       'A#3 Regency at Dell Ranch (700 Louis Henna Blvd) · A#4 Townhomes at Double Creek (2500 Louis Henna Blvd) · ' +
       'A#5 19600 N Heatherwilde Blvd · A#24 1950 S A.W. Grimes Blvd · A#25 1620 Bryant Dr.</p>' +
       '<p>Map layers: <b>Grand Avenue territory</b> (the whole Grand Avenue boundary, from the JW Hub KML) · ' +
-      '<b>Great Oaks</b> (full current territory, Round Rock Spanish, teal) · ' +
-      '<b>Limmer Loop</b> (full current territory, Hutto Spanish, pink) · ' +
+      '<b>Great Oaks</b> (full current territory, Round Rock Spanish, teal; Kingdom Hall at 4232 Sam Bass Rd, Round Rock, TX 78681) · ' +
+      '<b>Limmer Loop</b> (full current territory, Hutto Spanish, pink; Kingdom Hall at 3511 County Rd 100, Hutto, TX 78634) · ' +
       '<b>Sections to redistribute</b> (West orange and North purple) · ' +
       '<b>GA territories in those sections</b> (7 house, each with its border color, and 11 apartment inside, highlighted; ' +
       'the 7 house territories on the edge, outside, show in dashed gray) · ' +
@@ -1624,6 +1639,12 @@ function showFallback() {
 
 function detailHtml() {
   if (selected === null) return '';
+  if (typeof selected === 'string' && selected.indexOf('hall-') === 0) {
+    var hg2 = CONG[selected.slice(5)];
+    return '<button id="detailClose" type="button" aria-label="Close">×</button>' +
+      '<h2>' + esc(hg2.name) + ' Kingdom Hall</h2>' +
+      '<p>' + esc(hg2.hallAddress) + '</p>';
+  }
   if (typeof selected === 'string' && selected.indexOf('cong-') === 0) {
     var cg = CONG[selected.slice(5)];
     return '<button id="detailClose" type="button" aria-label="Close">×</button>' +
@@ -1826,8 +1847,8 @@ function congregationView() {
 }
 function onLayerToggle(changed) {
   if (selected !== null && typeof selected === 'string' &&
-      ((selected === 'cong-great-oaks' && !els.greatOaks.checked) ||
-       (selected === 'cong-limmer-loop' && !els.limmerLoop.checked) ||
+      (((selected === 'cong-great-oaks' || selected === 'hall-great-oaks') && !els.greatOaks.checked) ||
+       ((selected === 'cong-limmer-loop' || selected === 'hall-limmer-loop') && !els.limmerLoop.checked) ||
        (selected.indexOf('road-') === 0 && !els.sections.checked) ||
        ((selected.indexOf('terr-') === 0 || selected.indexOf('apt-') === 0) && !els.inTerr.checked) ||
        ((selected.indexOf('allterr-') === 0 || selected.indexOf('allapt-') === 0) && !els.allTerr.checked))) {
