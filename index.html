@@ -246,7 +246,7 @@
     <label class="chip"><input id="sections" type="checkbox"><span class="chip-text">Secciones a redistribuir<small>Oeste naranja · Norte morado</small></span></label>
     <label class="chip"><input id="inTerr" type="checkbox"><span class="chip-text">Territorios en las secciones<small>7 de casas y 11 de apartamentos</small></span></label>
     <label class="chip"><input id="allTerr" type="checkbox"><span class="chip-text">Todos los territorios<small>30 de casas y 30 de apartamentos</small></span></label>
-    <label class="chip"><input id="publishers" type="checkbox"><span class="chip-text">Publicadores con apellidos<small>puntos verdes y rojos</small></span></label>
+    <label class="chip"><input id="publishers" type="checkbox"><span class="chip-text">Publicadores<small>puntos verdes y rojos</small></span></label>
     <button class="action" id="resetBtn" type="button">Restablecer</button>
   </div>
   <div id="controls" aria-label="Buscar publicadores" hidden>
@@ -1015,7 +1015,7 @@ function showFallback() {
       'los 7 de casas en el borde, fuera, se ven en gris punteado) · ' +
       '<b>Todos los territorios</b> (30 de casas y 30 de apartamentos) · ' +
       '<b>Territorio completo</b> (límite entero de Grand Avenue, del KML de JW Hub) · ' +
-      '<b>Publicadores con apellidos</b> (puntos verdes dentro y rojos fuera).</p>' +
+      '<b>Publicadores</b> (puntos verdes dentro y rojos fuera).</p>' +
       '<p>Los límites de cada territorio de casas son los polígonos exactos de los archivos KML (GA Territorios 1 a 10, 11 a 20 y 21 a 30), ' +
       'y cada apartamento está en el punto exacto de su archivo KML (Mapa Territorio 1-10, 11-20 y 21-28).</p>';
     els.fallback.classList.add('open');
@@ -1176,7 +1176,7 @@ els.q.addEventListener('input', function () {
   els[id].addEventListener('change', function () { ensurePublishers(); refresh(); });
 });
 /* La búsqueda de publicadores vive dentro del mismo menú y solo se
-   muestra cuando «Publicadores con apellidos» está encendido. */
+   muestra cuando «Publicadores» está encendido. */
 function syncPublisherPanel() {
   els.controls.hidden = !els.publishers.checked;
 }
