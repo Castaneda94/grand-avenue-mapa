@@ -196,6 +196,19 @@
     box-shadow: 0 6px 24px rgba(10,30,55,.28);
   }
   #countsPanel[hidden], #countsShow[hidden] { display: none !important; }
+  /* Smooth hide/show: panel and pill crossfade with a slight rise.
+     The JS toggles .counts-anim-out and only sets [hidden] after the
+     fade, so neither element pops in or out. */
+  #countsPanel, #countsShow {
+    transition: opacity .26s ease, transform .26s ease;
+    transform-origin: top left;
+  }
+  #countsPanel.counts-anim-out, #countsShow.counts-anim-out {
+    opacity: 0; transform: translateY(-6px) scale(.985); pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #countsPanel, #countsShow { transition: none; }
+  }
   .counts-header {
     display: flex; align-items: center; gap: 8px; width: 100%;
     min-height: 46px; padding: 8px 10px 8px 14px; flex: none;
@@ -226,22 +239,25 @@
     font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
   }
   #countsBody { overflow-y: auto; padding: 10px 14px 12px; }
-  .counts-summary { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .counts-summary th, .counts-summary td { padding: 4px 6px; text-align: right; font-variant-numeric: tabular-nums; }
-  .counts-summary th:first-child, .counts-summary td:first-child { text-align: left; padding-left: 0; }
-  .counts-summary th:last-child, .counts-summary td:last-child { padding-right: 0; }
-  .counts-summary thead th { font-size: 12.5px; font-weight: 600; color: #5a6a78; }
-  .counts-summary tbody th { font-weight: 600; }
-  .counts-summary .counts-grand th, .counts-summary .counts-grand td {
-    border-top: 1px solid #d7e0ea; font-weight: 800;
+  /* Summary as plain equations, so every total shows where it comes
+     from: house addresses + apartment addresses = total addresses. */
+  .counts-row { padding: 7px 0 8px; border-bottom: 1px solid #e6ebf0; }
+  .counts-row-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .counts-equation {
+    margin: 3px 0 0; font-size: 13.5px; line-height: 1.45; color: #3d4c5a;
+    font-variant-numeric: tabular-nums;
+  }
+  .counts-equation b { color: #17222b; }
+  .counts-equation .counts-eq-total { font-weight: 800; color: #12365e; white-space: nowrap; }
+  .counts-row.counts-grand {
+    border-bottom: 0; background: #eef4fb; border-radius: 10px;
+    padding: 8px 10px 9px; margin-top: 8px;
   }
   .sec-dot {
     display: inline-block; width: 10px; height: 10px; border-radius: 50%;
     background: #fff; border: 2.5px solid #7c3aed; margin-right: 7px; vertical-align: -1px;
   }
   .sec-dot.west { border-color: #ea580c; } .sec-dot.north { border-color: #7c3aed; }
-  .counts-split { margin: 6px 0 0; font-size: 13px; color: #3d4c5a; }
-  .counts-split b { color: #17222b; }
   .counts-section { border-top: 1px solid #e6ebf0; margin-top: 11px; padding-top: 10px; }
   .counts-section h3 {
     display: flex; align-items: center; margin: 0; font-size: 14.5px; line-height: 1.3;
@@ -314,7 +330,7 @@
     #countsShow { top: 10px; left: 10px; }
     .counts-title { font-size: 14px; }
     .counts-total { font-size: 12px; padding: 4px 8px; }
-    .counts-summary { font-size: 13.5px; }
+    .counts-equation { font-size: 13px; }
     .road-label { font-size: 12px; padding: 2px 7px; }
     #fallback { padding: 14px 12px; }
     #fallback table { font-size: 13px; }
@@ -329,11 +345,12 @@
     .counts-total { color: #cfe0f2; background: #243447; }
     #countsHide, #countsShow { background: #243447; color: #cfe0f2; border-color: #3a4c61; }
     #countsHide:hover, #countsShow:hover { background: #2c425a; }
-    .counts-summary thead th, .counts-section-total,
-    .counts-group span, .counts-note { color: #9db0c2; }
-    .counts-split, .counts-group { color: #b9c9d8; }
-    .counts-split b { color: #eef3f8; }
-    .counts-summary .counts-grand th, .counts-summary .counts-grand td { border-top-color: #3a4c61; }
+    .counts-section-total, .counts-group span, .counts-note { color: #9db0c2; }
+    .counts-group, .counts-equation { color: #b9c9d8; }
+    .counts-equation b { color: #eef3f8; }
+    .counts-equation .counts-eq-total { color: #cfe0f2; }
+    .counts-row { border-bottom-color: #2a3746; }
+    .counts-row.counts-grand { background: #243447; }
     .counts-section, .counts-note { border-top-color: #2a3746; }
     .counts-list li { background: #243447; }
     .row { border-color: #2a3746; } .row:hover, .row.sel { background: #243447; }
@@ -381,29 +398,32 @@
   <aside id="countsPanel" aria-label="Sections to redistribute: territory and address counts">
     <div class="counts-header">
       <span class="counts-title">Sections to redistribute</span>
-      <span class="counts-total">956 addresses</span>
+      <span class="counts-total">956 total addresses</span>
       <button id="countsHide" type="button" aria-expanded="true" aria-controls="countsPanel" aria-label="Hide sections panel">Hide ✕</button>
     </div>
     <div id="countsBody">
-      <table class="counts-summary">
-        <thead>
-          <tr><th scope="col"><span class="sr-only">Section</span></th><th scope="col">Houses</th><th scope="col">Apartments</th><th scope="col">Addresses</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row"><span class="sec-dot west"></span>West</th><td>1</td><td>4</td><td>109</td></tr>
-          <tr><th scope="row"><span class="sec-dot north"></span>North</th><td>6</td><td>7</td><td>847</td></tr>
-          <tr class="counts-grand"><th scope="row">Total</th><td>7</td><td>11</td><td>956</td></tr>
-        </tbody>
-      </table>
-      <p class="counts-split"><b>788</b> house addresses · <b>168</b> apartment addresses</p>
+      <div class="counts-summary">
+        <div class="counts-row">
+          <div class="counts-row-name"><span class="sec-dot west"></span>West section</div>
+          <p class="counts-equation"><b>40</b> house addresses + <b>69</b> apartment addresses = <span class="counts-eq-total">109 total addresses</span></p>
+        </div>
+        <div class="counts-row">
+          <div class="counts-row-name"><span class="sec-dot north"></span>North section</div>
+          <p class="counts-equation"><b>748</b> house addresses + <b>99</b> apartment addresses = <span class="counts-eq-total">847 total addresses</span></p>
+        </div>
+        <div class="counts-row counts-grand">
+          <div class="counts-row-name">Both sections combined</div>
+          <p class="counts-equation"><b>788</b> house addresses + <b>168</b> apartment addresses = <span class="counts-eq-total">956 total addresses</span></p>
+        </div>
+      </div>
 
       <section class="counts-section" aria-label="West section">
-        <h3><span class="sec-dot west"></span>West section<span class="counts-section-total">109 addresses</span></h3>
-        <p class="counts-group">House territories (1)<span>40 addresses</span></p>
+        <h3><span class="sec-dot west"></span>West section<span class="counts-section-total">Total: 109 addresses</span></h3>
+        <p class="counts-group">1 house territory<span>40 addresses</span></p>
         <ul class="counts-list">
           <li><span class="mini-badge">#28</span><span class="counts-num">40<span class="sr-only"> addresses</span></span></li>
         </ul>
-        <p class="counts-group">Apartment territories (4)<span>69 addresses</span></p>
+        <p class="counts-group">4 apartment territories<span>69 addresses</span></p>
         <ul class="counts-list">
           <li><span class="mini-badge apt">A6</span><span class="counts-num">12<span class="sr-only"> addresses</span></span></li>
           <li><span class="mini-badge apt">A7</span><span class="counts-num">12<span class="sr-only"> addresses</span></span></li>
@@ -413,8 +433,8 @@
       </section>
 
       <section class="counts-section" aria-label="North section">
-        <h3><span class="sec-dot north"></span>North section<span class="counts-section-total">847 addresses</span></h3>
-        <p class="counts-group">House territories (6)<span>748 addresses</span></p>
+        <h3><span class="sec-dot north"></span>North section<span class="counts-section-total">Total: 847 addresses</span></h3>
+        <p class="counts-group">6 house territories<span>748 addresses</span></p>
         <ul class="counts-list">
           <li><span class="mini-badge">#15</span><span class="counts-num">135<span class="sr-only"> addresses</span></span></li>
           <li><span class="mini-badge">#16</span><span class="counts-num">83<span class="sr-only"> addresses</span></span></li>
@@ -423,7 +443,7 @@
           <li><span class="mini-badge">#24</span><span class="counts-num">99<span class="sr-only"> addresses</span></span></li>
           <li><span class="mini-badge">#25</span><span class="counts-num">141<span class="sr-only"> addresses</span></span></li>
         </ul>
-        <p class="counts-group">Apartment territories (7)<span>99 addresses</span></p>
+        <p class="counts-group">7 apartment territories<span>99 addresses</span></p>
         <ul class="counts-list">
           <li><span class="mini-badge apt">A1</span><span class="counts-num">20<span class="sr-only"> addresses</span></span></li>
           <li><span class="mini-badge apt">A2</span><span class="counts-num">12<span class="sr-only"> addresses</span></span></li>
@@ -438,7 +458,7 @@
       <p class="counts-note">Addresses listed on the territory cards. * #17 is only partly in the North section; its 94 is the whole-territory count, included in the totals above.</p>
     </div>
   </aside>
-  <button id="countsShow" type="button" aria-expanded="false" aria-controls="countsPanel" hidden>Show sections · 956</button>
+  <button id="countsShow" type="button" aria-expanded="false" aria-controls="countsPanel" hidden>Show sections · 956 total addresses</button>
   <aside id="listPanel" aria-label="Last name list">
     <h2 id="listTitle">Last names</h2>
     <div id="listRows"></div>
@@ -1790,19 +1810,42 @@ els.listBtn.addEventListener('click', function () {
 });
 /* Counts panel: shown on wide screens, starts hidden on phones so the
    map stays visible. Hide removes the whole panel, leaving only the
-   small "Show sections" pill to reopen it. */
+   small "Show sections" pill to reopen it. Panel and pill crossfade
+   (see .counts-anim-out); [hidden] is only set once the fade finishes.
+   Reduced-motion users and the initial phone state switch instantly. */
 var countsPanel = document.getElementById('countsPanel');
 var countsHide = document.getElementById('countsHide');
 var countsShow = document.getElementById('countsShow');
-function setCountsOpen(open) {
-  countsPanel.hidden = !open;
-  countsShow.hidden = open;
+var countsTimer = null;
+function setCountsOpen(open, animate) {
   countsHide.setAttribute('aria-expanded', open ? 'true' : 'false');
   countsShow.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (countsTimer) { clearTimeout(countsTimer); countsTimer = null; }
+  var incoming = open ? countsPanel : countsShow;
+  var outgoing = open ? countsShow : countsPanel;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!animate || reduceMotion) {
+    countsPanel.hidden = !open;
+    countsShow.hidden = open;
+    countsPanel.classList.remove('counts-anim-out');
+    countsShow.classList.remove('counts-anim-out');
+    return;
+  }
+  incoming.classList.add('counts-anim-out');
+  incoming.hidden = false;
+  outgoing.classList.add('counts-anim-out');
+  void incoming.offsetWidth; /* reflow so the fade-in transition runs */
+  incoming.classList.remove('counts-anim-out');
+  countsTimer = setTimeout(function () {
+    outgoing.hidden = true;
+    outgoing.classList.remove('counts-anim-out');
+    countsTimer = null;
+  }, 280);
+  (open ? countsHide : countsShow).focus({ preventScroll: true });
 }
-countsHide.addEventListener('click', function () { setCountsOpen(false); });
-countsShow.addEventListener('click', function () { setCountsOpen(true); });
-if (window.matchMedia('(max-width: 640px)').matches) setCountsOpen(false);
+countsHide.addEventListener('click', function () { setCountsOpen(false, true); });
+countsShow.addEventListener('click', function () { setCountsOpen(true, true); });
+if (window.matchMedia('(max-width: 640px)').matches) setCountsOpen(false, false);
 els.resetBtn.addEventListener('click', function () {
   els.q.value = ''; els.loc.value = 'all'; els.grp.value = '';
   els.lead.checked = false;
