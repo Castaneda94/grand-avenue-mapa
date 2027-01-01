@@ -937,9 +937,9 @@ var FM1325_LINE = [[30.4607,-97.6947],[30.4651,-97.6940],[30.4687,-97.6935],
 var CR138_LINE = [[30.4790,-97.5403],[30.4808,-97.5536],[30.4869,-97.5524],
   [30.4940,-97.5511],[30.4958,-97.5634],[30.4988,-97.5630],[30.5006,-97.5707],
   [30.5007,-97.5807]];
-var FM685_LINE = [[30.5007,-97.5807],[30.4975,-97.5821],[30.4939,-97.5830]];
+var FM685_LINE = [[30.5007,-97.5807],[30.4975,-97.5821]];
 var PRIEM_LINE = [[30.4939,-97.5830],[30.4937,-97.5921],[30.4972,-97.5963]];
-var GATTIS_LINE = [[30.4972,-97.5963],[30.4972,-97.6100],[30.4966,-97.6300],
+var GATTIS_LINE = [[30.4975,-97.5821],[30.4972,-97.6030],[30.4972,-97.6100],[30.4966,-97.6300],
   [30.4963,-97.6500],[30.4962,-97.6653]];
 /* Territorios de casas de esas secciones: 7 dentro (#28 completo en la
    oeste; #15, #16, #17, #23, #24, #25 completos o en su mayor parte
@@ -1452,8 +1452,7 @@ function roadsOverlay() {
         ['west', I35_LINE], ['west', GRAND_LINE],
         ['west', SHORELINE_LINE], ['west', FM1325_LINE],
         ['north', SH45_LINE], ['north', KELLY_LINE], ['north', HODDE_LINE],
-        ['north', CR138_LINE], ['north', FM685_LINE], ['north', PRIEM_LINE],
-        ['north', GATTIS_LINE], ['north', GREENLAWN_LINE]
+        ['north', CR138_LINE], ['north', FM685_LINE], ['north', GATTIS_LINE], ['north', GREENLAWN_LINE]
       ].map(function (r) {
         return { type: 'Feature', properties: { sec: r[0] },
           geometry: { type: 'LineString',
