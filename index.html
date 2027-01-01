@@ -186,8 +186,7 @@
   /* Counts panel: house/apartment territories and addresses inside the
      sections to redistribute. Floating card top-left; Hide removes it
      entirely, leaving only a small "Show sections" pill. Badge colors match
-     the map: teal house, blue apartment, amber for partial #17,
-     orange West, purple North. */
+     the map: teal house, blue apartment, orange West, purple North. */
   #countsPanel {
     position: absolute; top: 12px; left: 12px; z-index: 6;
     width: min(332px, calc(100% - 24px)); max-height: calc(100% - 24px);
@@ -438,7 +437,7 @@
         <ul class="counts-list">
           <li><span class="mini-badge">#15</span><span class="counts-num">135<span class="sr-only"> addresses</span></span></li>
           <li><span class="mini-badge">#16</span><span class="counts-num">83<span class="sr-only"> addresses</span></span></li>
-          <li><span class="mini-badge part">#17</span><span class="counts-num">94*<span class="sr-only"> addresses, whole territory</span></span></li>
+          <li><span class="mini-badge">#17</span><span class="counts-num">94<span class="sr-only"> addresses</span></span></li>
           <li><span class="mini-badge">#23</span><span class="counts-num">196<span class="sr-only"> addresses</span></span></li>
           <li><span class="mini-badge">#24</span><span class="counts-num">99<span class="sr-only"> addresses</span></span></li>
           <li><span class="mini-badge">#25</span><span class="counts-num">141<span class="sr-only"> addresses</span></span></li>
@@ -455,7 +454,7 @@
         </ul>
       </section>
 
-      <p class="counts-note">Addresses listed on the territory cards. * #17 is only partly in the North section; its 94 is the whole-territory count, included in the totals above.</p>
+      <p class="counts-note">Addresses listed on the territory cards.</p>
     </div>
   </aside>
   <button id="countsShow" type="button" aria-expanded="false" aria-controls="countsPanel" hidden>Show sections · 956 total addresses</button>
@@ -814,7 +813,7 @@ var SECTIONS = [
       [30.4566,-97.6719]] },
   { id: 'north', name: 'North section', color: '#7c3aed',
     bounds: 'Route: the south edge is SH 45, which becomes Kelly Ln; north on Hodde Ln and on along the 138 to FM 685; down FM 685, turns onto Priem Ln and up to Gattis School Rd, which forms the north edge going west to Greenlawn Blvd; down Greenlawn Blvd to SH 45',
-    full: [15, 16, 23, 24, 25], partial: [17], fringe: [5, 6, 7, 8, 9, 22],
+    full: [15, 16, 17, 23, 24, 25], partial: [], fringe: [5, 6, 7, 8, 9, 22],
     /* Borde sur = SH45_LINE + KELLY_LINE + HODDE_LINE (las calles mismas,
        nada queda al sur de ellas). El borde oeste sigue Greenlawn Blvd: de
        Gattis School Rd (30.4962,-97.6653) al sur hasta la SH 45
@@ -883,8 +882,8 @@ var PRIEM_LINE = [[30.4939,-97.5830],[30.4937,-97.5921],[30.4972,-97.5963]];
 var GATTIS_LINE = [[30.4972,-97.5963],[30.4972,-97.6100],[30.4966,-97.6300],
   [30.4963,-97.6500],[30.4962,-97.6653]];
 /* Territorios de casas de esas secciones: 7 dentro (#28 completo en la
-   oeste; #15, #16, #23, #24, #25 completos o en su mayor parte y #17*
-   parcial en la norte), cada uno con su propio color de borde (color /
+   oeste; #15, #16, #17, #23, #24, #25 completos o en su mayor parte
+   en la norte), cada uno con su propio color de borde (color /
    colorName, con halo blanco) para distinguirlos entre sí, más 7 en el
    borde, fuera de la sección (#10 junto a la oeste; #5, #6, #7, #8, #9
    y #22 junto a la norte), que se muestran en gris y no cuentan como
@@ -917,7 +916,7 @@ var TERR = [
       [30.4675666,-97.6644403],[30.4665678,-97.6620156],[30.4666048,-97.6610715],[30.4658465,-97.6607067],
       [30.4652547,-97.6594192],[30.4640710,-97.6568229],[30.4604643,-97.6486904],[30.4616851,-97.6474673],
       [30.4629058,-97.6465446],[30.4667158,-97.6440770],[30.4700818,-97.6419527],[30.4710990,-97.6413304]] },
-  { n: 17, color: '#db2777', colorName: 'pink', lat: 30.4926, lon: -97.6499, west: null, north: 'part', area: 'Round Rock Ranch / Greenslopes, north of SH 45: only part of it is inside the North section, not all of it',
+  { n: 17, color: '#db2777', colorName: 'pink', lat: 30.4926, lon: -97.6499, west: null, north: 'full', area: 'Round Rock Ranch / Greenslopes, north of SH 45',
     poly: [
       [30.4965082,-97.6286369],[30.4962876,-97.6498563],[30.4961952,-97.6555426],[30.4962692,-97.6604564],
       [30.4963061,-97.6642115],[30.4962322,-97.6652629],[30.4945866,-97.6648123],[30.4875788,-97.6618083],
@@ -1527,11 +1526,11 @@ function showFallback() {
       'north on Hodde Ln and on along the 138 to FM 685; down FM 685, turns onto Priem Ln ' +
       'and up to Gattis School Rd, the north edge going west to ' +
       'Greenlawn Blvd; down Greenlawn Blvd to SH 45): ' +
-      'all or most of <b>#15 (most of it), #16, #23, #24, #25</b> · ' +
-      'part of <b>#17*</b> · on the edge, outside the section: <b>#5, #6, #7, #8, #9</b> (south of SH 45) and <b>#22</b> (south of Kelly Ln)</p>' +
+      'all or most of <b>#15 (most of it), #16, #17, #23, #24, #25</b> · ' +
+      'part: none · on the edge, outside the section: <b>#5, #6, #7, #8, #9</b> (south of SH 45) and <b>#22</b> (south of Kelly Ln)</p>' +
       '<p><b>Total inside the sections: 7 house territories</b>, each with its own border color · ' +
-      '<b>6 all or most</b>: #28 (red), #15 (green), #16 (blue), #23 (lime green), ' +
-      '#24 (teal), #25 (amber) · <b>1 part</b>: #17* (pink). ' +
+      '<b>7 all or most</b>: #28 (red), #15 (green), #16 (blue), #17 (pink), #23 (lime green), ' +
+      '#24 (teal), #25 (amber). ' +
       'The 7 on the edge (#10, #5, #6, #7, #8, #9, #22) stay outside and do not count as inside.</p>' +
       '<p><b>Apartments: 11 full territories</b> inside the sections (none partial). ' +
       '<b>West section (4):</b> A#6 Terrastone Travesia (3701 Quick Hill Rd, Austin) · A#7 Waters at Willow Run (15433 Farm to Market Rd 1325) · ' +
